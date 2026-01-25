@@ -30,6 +30,7 @@ def setup_logger(log_file: str = "thunder_move.log") -> None:
         filemode="a",
         format="%(asctime)s - %(levelname)s - %(filename)s:%(lineno)d - %(message)s",
         level=logging.INFO,
+        encoding="utf-8",
     )
     logger = logging.getLogger(app_name)
 
