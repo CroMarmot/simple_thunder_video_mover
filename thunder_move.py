@@ -182,11 +182,16 @@ def main(
         min=1,
         max=20,
     ),
-    gap: int = typer.Option(60, "--gap", help="scan time gap", min=60),
+    gap: int = typer.Option(60, "--gap", help="scan time gap (in seconds)", min=60),
     log: bool = typer.Option(
         False,
         "--log",
         help="Enable logging to 'thunder_move.log'",
+    ),
+    once: bool = typer.Option(
+        False,
+        "--once",
+        help="Run once and exit (do not poll continuously)",
     ),
 ) -> None:
     target_dir = Path(folder).resolve()
@@ -201,6 +206,19 @@ def main(
     else:
         console.print("🔇 Logging disabled", style="dim")
 
+    if once:
+        console.print(
+            "⚡ Running in --once mode: scanning once and exiting...", style="yellow"
+        )
+        waiting = scan_and_move(target_dir, max_videos_cnt)
+        # 可选：显示结果（非必须，因无持续界面）
+        console.print(
+            f"✅ Completed one-time scan. Found {len(waiting)} waiting folders.",
+            style="green",
+        )
+        return  # 直接退出
+
+    # 否则进入轮询模式
     console.print(
         f"🕒 Polling mode: checking {target_dir} every {gap}s (max_videos={max_videos_cnt})...",
         style="cyan",
