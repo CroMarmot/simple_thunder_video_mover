@@ -104,15 +104,26 @@ def classify_folder(folder: Path, max_videos_cnt: int) -> str:
     return "other"
 
 
+def resolve_collision(target_dir: Path, filename: str) -> Path:
+    dest = target_dir / filename
+    if not dest.exists():
+        return dest
+
+    stem = Path(filename).stem
+    suffix = Path(filename).suffix
+    i = 1
+    while True:
+        candidate = target_dir / f"{stem}_{i}{suffix}"
+        if not candidate.exists():
+            return candidate
+        i += 1
+
+
 def move_videos_to_parent(video_paths: List[Path], target_dir: Path) -> bool:
     for video in video_paths:
-        dest = target_dir / video.name
-        if dest.exists():
-            log_warning(f"File already exists, skipping batch: {dest}")
-            return False
-
-    for video in video_paths:
-        dest = target_dir / video.name
+        dest = resolve_collision(target_dir, video.name)
+        if dest.name != video.name:
+            log_warning(f"Name collision resolved: {video.name} → {dest.name}")
         try:
             shutil.move(str(video), str(dest))
             log_info(f"Moved: {video} → {dest}")
